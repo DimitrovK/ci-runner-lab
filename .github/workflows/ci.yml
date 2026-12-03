@@ -11,10 +11,13 @@ on:
       clean:
         description: let actions/checkout git-clean the workspace
         default: "true"
+      touch:
+        description: change one source file before building, like a commit would
+        default: "false"
       tag:
         description: free-text label for the run
         default: ""
-run-name: "${{ inputs.runner }} cache=${{ inputs.cache }} clean=${{ inputs.clean }} ${{ inputs.tag }}"
+run-name: "${{ inputs.runner }} cache=${{ inputs.cache }} clean=${{ inputs.clean }} touch=${{ inputs.touch }} ${{ inputs.tag }}"
 jobs:
   build-test:
     runs-on: ${{ inputs.runner }}
@@ -35,6 +38,9 @@ jobs:
             ~/.cargo/git
             target
           key: cargo-${{ runner.os }}-${{ hashFiles('Cargo.lock') }}
+      - name: simulate a commit
+        if: inputs.touch == 'true'
+        run: echo "// run ${{ github.run_id }}" >> crates/core/main.rs
       - name: build release
         run: |
           s=$(date +%s); cargo build --release --locked --features pcre2; echo "build_s=$(( $(date +%s)-s ))"
