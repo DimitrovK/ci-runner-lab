@@ -8,15 +8,20 @@ on:
       cache:
         description: use actions/cache for cargo + target
         default: "false"
+      clean:
+        description: let actions/checkout git-clean the workspace
+        default: "true"
       tag:
         description: free-text label for the run
         default: ""
-run-name: "${{ inputs.runner }} cache=${{ inputs.cache }} ${{ inputs.tag }}"
+run-name: "${{ inputs.runner }} cache=${{ inputs.cache }} clean=${{ inputs.clean }} ${{ inputs.tag }}"
 jobs:
   build-test:
     runs-on: ${{ inputs.runner }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          clean: ${{ inputs.clean == 'true' }}
       - name: machine
         run: |
           echo "cpus=$(nproc) mem=$(free -g | awk '/Mem/{print $2}')G"
