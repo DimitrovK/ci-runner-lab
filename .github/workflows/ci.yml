@@ -1,0 +1,38 @@
+name: ci
+on:
+  workflow_dispatch:
+    inputs:
+      runner:
+        description: runs-on label
+        default: ubuntu-latest
+      cache:
+        description: use actions/cache for cargo + target
+        default: "false"
+      tag:
+        description: free-text label for the run
+        default: ""
+run-name: "${{ inputs.runner }} cache=${{ inputs.cache }} ${{ inputs.tag }}"
+jobs:
+  build-test:
+    runs-on: ${{ inputs.runner }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: machine
+        run: |
+          echo "cpus=$(nproc) mem=$(free -g | awk '/Mem/{print $2}')G"
+          grep -m1 'model name' /proc/cpuinfo || true
+          rustc --version || true
+      - uses: actions/cache@v4
+        if: inputs.cache == 'true'
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git
+            target
+          key: cargo-${{ runner.os }}-${{ hashFiles('Cargo.lock') }}
+      - name: build release
+        run: |
+          s=$(date +%s); cargo build --release --locked; echo "build_s=$(( $(date +%s)-s ))"
+      - name: test
+        run: |
+          s=$(date +%s); cargo test --all --locked; echo "test_s=$(( $(date +%s)-s ))"
