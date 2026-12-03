@@ -21,7 +21,7 @@ jobs:
         run: |
           echo "cpus=$(nproc) mem=$(free -g | awk '/Mem/{print $2}')G"
           grep -m1 'model name' /proc/cpuinfo || true
-          rustc --version || true
+          s=$(date +%s); rustc --version; echo "toolchain_s=$(( $(date +%s)-s ))"
       - uses: actions/cache@v4
         if: inputs.cache == 'true'
         with:
@@ -32,7 +32,7 @@ jobs:
           key: cargo-${{ runner.os }}-${{ hashFiles('Cargo.lock') }}
       - name: build release
         run: |
-          s=$(date +%s); cargo build --release --locked; echo "build_s=$(( $(date +%s)-s ))"
+          s=$(date +%s); cargo build --release --locked --features pcre2; echo "build_s=$(( $(date +%s)-s ))"
       - name: test
         run: |
-          s=$(date +%s); cargo test --all --locked; echo "test_s=$(( $(date +%s)-s ))"
+          s=$(date +%s); cargo test --all --locked --features pcre2; echo "test_s=$(( $(date +%s)-s ))"
